@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 sm:py-16 flex justify-center items-center">
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h1 class="text-4xl font-bold font-heading text-neutral-800 text-center mb-8">Login to Your Account</h1>
+        
+        <form>
+            <div class="mb-6">
+                <label for="email" class="block text-neutral-800 font-semibold mb-2">Email Address</label>
+                <input type="email" id="email" name="email" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary" placeholder="your.email@example.com" required>
+            </div>
+            
+            <div class="mb-6">
+                <label for="password" class="block text-neutral-800 font-semibold mb-2">Password</label>
+                <input type="password" id="password" name="password" class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary" placeholder="********" required>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+                <div class="flex items-center mb-4 sm:mb-0">
+                    <input type="checkbox" id="remember" name="remember" class="h-4 w-4 text-primary focus:ring-primary border-neutral-300 rounded">
+                    <label for="remember" class="ml-2 block text-sm text-neutral-900">Remember me</label>
+                </div>
+                <a href="#" class="text-sm text-primary hover:text-primary-dark">Forgot your password?</a>
+            </div>
+            
+            <button type="submit" class="w-full py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">
+                Login
+            </button>
+        </form>
+        
+        <p class="text-center text-neutral-600 mt-6">
+            Don't have an account? <a href="#" class="text-primary hover:text-primary-dark font-semibold">Sign up here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

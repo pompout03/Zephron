@@ -1,0 +1,123 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Orders - Zephron{% endblock title %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in-up">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Orders</h1>
+            <p class="text-sm font-medium text-slate-500">Track and manage customer orders</p>
+        </div>
+    </div>
+
+    <!-- Tabbed Navigation -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="flex overflow-x-auto border-b border-slate-200 scrollbar-hide">
+            <a href="?status=all" class="px-6 py-3 text-sm font-bold whitespace-nowrap transition-colors {% if active_tab == 'all' %}text-falcon-blue border-b-2 border-falcon-blue bg-blue-50{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">All Orders</a>
+            <a href="?status=pending" class="px-6 py-3 text-sm font-bold whitespace-nowrap transition-colors {% if active_tab == 'pending' %}text-falcon-blue border-b-2 border-falcon-blue bg-blue-50{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">Pending</a>
+            <a href="?status=processing" class="px-6 py-3 text-sm font-bold whitespace-nowrap transition-colors {% if active_tab == 'processing' %}text-falcon-blue border-b-2 border-falcon-blue bg-blue-50{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">Processing</a>
+            <a href="?status=shipped" class="px-6 py-3 text-sm font-bold whitespace-nowrap transition-colors {% if active_tab == 'shipped' %}text-falcon-blue border-b-2 border-falcon-blue bg-blue-50{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">Shipped</a>
+            <a href="?status=delivered" class="px-6 py-3 text-sm font-bold whitespace-nowrap transition-colors {% if active_tab == 'delivered' %}text-falcon-blue border-b-2 border-falcon-blue bg-blue-50{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">Delivered</a>
+            <a href="?status=cancelled" class="px-6 py-3 text-sm font-bold whitespace-nowrap transition-colors {% if active_tab == 'cancelled' %}text-falcon-blue border-b-2 border-falcon-blue bg-blue-50{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">Cancelled</a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="p-4 bg-slate-50/50">
+            <form method="get" class="flex gap-2">
+                <input type="hidden" name="status" value="{{ active_tab }}">
+                <div class="flex-1 relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search by customer name or email..." class="w-full py-2 pl-10 pr-4 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-falcon-blue focus:border-falcon-blue transition-all">
+                </div>
+                <button type="submit" class="px-6 py-2 bg-slate-800 text-white text-sm font-bold rounded-lg hover:bg-slate-700 transition-colors shadow-sm">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Orders Table Card -->
+    <div class="bg-white rounded-2xl shadow-premium border border-slate-100 overflow-hidden" x-data="{ selectedOrders: [] }">
+        <div x-show="selectedOrders.length > 0" x-cloak class="bg-blue-50 px-6 py-3 border-b border-blue-100 flex items-center justify-between animate-fade-in">
+            <span class="text-sm font-bold text-falcon-blue" x-text="`${selectedOrders.length} orders selected`"></span>
+            <div class="flex gap-2">
+                <button class="px-3 py-1 bg-white border border-blue-200 text-falcon-blue text-xs font-bold rounded-lg hover:bg-blue-50 transition-colors">Print Labels</button>
+                <button class="px-3 py-1 bg-falcon-blue text-white text-xs font-bold rounded-lg hover:bg-blue-600 transition-colors shadow-sm">Update Status</button>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-6 py-4 w-10">
+                            <input type="checkbox" @change="if ($event.target.checked) selectedOrders = [{% for order in orders %}'{{ order.id }}',{% endfor %}]; else selectedOrders = []" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue bg-white">
+                        </th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Order ID</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Customer</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Total</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Payment</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Fulfillment</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for order in orders %}
+                    <tr class="hover:bg-slate-50/50 transition-colors group">
+                        <td class="px-6 py-4">
+                            <input type="checkbox" :value="'{{ order.id }}'" x-model="selectedOrders" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue bg-white">
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm font-bold text-slate-900">#ORD-{{ order.id }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-xs ring-1 ring-white shadow-sm shrink-0">{{ order.first_name|first|upper }}{{ order.last_name|first|upper }}</div>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="text-sm font-bold text-slate-900 truncate">{{ order.first_name }} {{ order.last_name }}</span>
+                                    <span class="text-[10px] text-slate-400 font-medium uppercase truncate">{{ order.email }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm text-slate-600">{{ order.created|date:"M d, Y" }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <span class="text-sm font-bold text-slate-900">${{ order.get_total_cost }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            {% if order.paid %}<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600">Paid</span>{% else %}<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-50 text-orange-600">Unpaid</span>{% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            {% if order.status == 'delivered' %}<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-falcon-blue">Fulfilled</span>{% elif order.status == 'cancelled' %}<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600">Cancelled</span>{% else %}<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-400">Unfulfilled</span>{% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="{% url 'dashboard:order_detail' order.id %}" class="p-2 text-slate-400 hover:text-falcon-blue hover:bg-blue-50 rounded-lg transition-all" title="View Details"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-slate-500">No orders found for this status.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="border-t border-slate-100 px-6 py-4 flex items-center justify-between">
+            <span class="text-sm text-slate-500">Page <span class="font-bold text-slate-700">{{ page_obj.number }}</span> of <span class="font-bold text-slate-700">{{ page_obj.paginator.num_pages }}</span></span>
+            <div class="flex gap-2">
+                {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}&status={{ active_tab }}" class="px-3 py-1 text-sm bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">Previous</a>{% endif %}
+                {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}&status={{ active_tab }}" class="px-3 py-1 text-sm bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">Next</a>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}

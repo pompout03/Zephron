@@ -1,0 +1,450 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Order #ORD-{{ order.id }} Details - Zephron{% endblock title %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+
+        .print-only {
+            display: block !important;
+        }
+
+        body {
+            background: white !important;
+        }
+
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .shadow-sm,
+        .shadow-premium,
+        .border {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in-up">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'dashboard:order_list' %}"
+                class="p-2 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 rounded-lg transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">Order #ORD-{{ order.id }}</h1>
+                <p class="text-sm font-medium text-slate-500">Placed on {{ order.created|date:"M d, Y" }} at {{
+                    order.created|date:"P" }}</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Print Button -->
+            <button onclick="window.print()"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
+                    </path>
+                </svg>
+                Print
+            </button>
+
+            <!-- Status Dropdown Form -->
+            <form method="post" class="flex items-center gap-2">
+                {% csrf_token %}
+                <div class="relative" x-data="{ open: false }">
+                    <button type="button" @click="open = !open"
+                        class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white text-sm font-bold rounded-lg hover:bg-slate-700 transition-colors shadow-sm">
+                        Update Status
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg>
+                    </button>
+                    <div x-show="open" @click.away="open = false"
+                        class="absolute right-0 mt-2 w-48 bg-white border border-slate-100 rounded-xl shadow-premium z-50 py-2 overflow-hidden animate-fade-in">
+                        {% for key, val in order.STATUS_CHOICES %}
+                        <button type="submit" name="status" value="{{ key }}"
+                            class="w-full text-left px-4 py-2 text-sm {% if order.status == key %}bg-blue-50 text-falcon-blue font-bold{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                            Mark as {{ val }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Main Column (Left - 66%) -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Order Items Table -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-50 bg-slate-50/50">
+                    <h2 class="text-lg font-bold text-slate-900">Order Items</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-white">
+                            <tr>
+                                <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Product
+                                </th>
+                                <th
+                                    class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
+                                    Unit Price</th>
+                                <th
+                                    class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">
+                                    Quantity</th>
+                                <th
+                                    class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">
+                                    Row Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-4">
+                                        <div
+                                            class="w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100 overflow-hidden shrink-0">
+                                            {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" class="w-full h-full object-cover">
+                                            {% else %}
+                                            <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                </path>
+                                            </svg>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="text-sm font-bold text-slate-900">{{ item.product.name
+                                                }}</span>
+                                            <span class="text-xs text-slate-400">SKU: {{ item.product.sku|default:"N/A"
+                                                }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="text-sm text-slate-600">${{ item.price }}</span>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="text-sm font-bold text-slate-900">{{ item.quantity }}</span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <span class="text-sm font-bold text-slate-900">${{ item.get_cost }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-slate-50/50">
+                            <tr>
+                                <td colspan="3"
+                                    class="px-6 py-4 text-right text-sm font-bold text-slate-500 uppercase tracking-wider">
+                                    Subtotal:</td>
+                                <td class="px-6 py-4 text-right text-sm font-bold text-slate-900">${{
+                                    order.get_total_cost }}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3"
+                                    class="px-6 py-4 text-right text-sm font-bold text-slate-500 uppercase tracking-wider">
+                                    Shipping:</td>
+                                <td class="px-6 py-4 text-right text-sm font-bold text-slate-900">$0.00</td>
+                            </tr>
+                            <tr class="border-t border-slate-200">
+                                <td colspan="3"
+                                    class="px-6 py-6 text-right text-sm font-bold text-slate-900 uppercase tracking-wider">
+                                    Order Total:</td>
+                                <td class="px-6 py-6 text-right text-2xl font-black text-falcon-blue">${{
+                                    order.get_total_cost }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payment Info Card -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900">Payment Information</h2>
+                    {% if order.paid %}
+                    <span
+                        class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-black bg-emerald-100 text-emerald-700 uppercase tracking-wider">Paid</span>
+                    {% else %}
+                    <span
+                        class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-black bg-orange-100 text-orange-700 uppercase tracking-wider">Pending</span>
+                    {% endif %}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Method</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-slate-900">Payment via {{
+                                order.payment_method|default:"Paystack" }}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Reference
+                            ID</span>
+                        <span class="text-sm font-mono font-bold text-slate-700">{{
+                            order.payment_id|default:"REF-7782-X88" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline/Activity Log -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-6">Activity Log</h2>
+                <div
+                    class="relative space-y-8 before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+
+                    <!-- Placed -->
+                    <div
+                        class="relative flex items-center justify-between md:justify-start md:odd:flex-row-reverse group is-active">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-slate-100 group-[.is-active]:bg-falcon-blue text-slate-500 group-[.is-active]:text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div
+                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+                            <div class="flex items-center justify-between space-x-2 mb-1">
+                                <div class="font-bold text-slate-900">Order Placed</div>
+                                <time class="font-medium text-xs text-falcon-blue">{{ order.created|date:"M d, P"
+                                    }}</time>
+                            </div>
+                            <div class="text-xs text-slate-500">Customer initiated the order from checkout.</div>
+                        </div>
+                    </div>
+
+                    {% if order.paid %}
+                    <div
+                        class="relative flex items-center justify-between md:justify-start md:odd:flex-row-reverse group is-active">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-emerald-500 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z"></path>
+                                <path fill-rule="evenodd"
+                                    d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div
+                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-emerald-100 bg-emerald-50 shadow-sm">
+                            <div class="flex items-center justify-between space-x-2 mb-1">
+                                <div class="font-bold text-emerald-900">Payment Confirmed</div>
+                                <time class="font-medium text-xs text-emerald-600">{{ order.updated|date:"M d, P"
+                                    }}</time>
+                            </div>
+                            <div class="text-xs text-emerald-700">Transaction verified via {{
+                                order.payment_method|default:"Paystack" }}.</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% for history in status_history %}
+                    <div
+                        class="relative flex items-center justify-between md:justify-start md:odd:flex-row-reverse group">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-slate-100 text-slate-400 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div
+                            class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-slate-100 bg-white shadow-sm">
+                            <div class="flex items-center justify-between space-x-2 mb-1">
+                                <div class="font-bold text-slate-900">Status Changed: {{ history.get_status_display }}
+                                </div>
+                                <time class="font-medium text-xs text-slate-400">{{ history.created|date:"M d, P"
+                                    }}</time>
+                            </div>
+                            <div class="text-xs text-slate-500">{{ history.notes|default:"No notes provided." }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column (Right - 33%) -->
+        <div class="space-y-6 no-print">
+
+            <!-- Customer Details -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900">Customer</h2>
+                    <a href="#" class="text-xs font-bold text-falcon-blue hover:underline">View Profile</a>
+                </div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div
+                        class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-black text-lg border-2 border-white shadow-sm">
+                        {{ order.first_name|first|upper }}{{ order.last_name|first|upper }}
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-sm font-bold text-slate-900">{{ order.first_name }} {{ order.last_name
+                            }}</span>
+                        <span class="text-xs text-slate-400 italic">Customer since 2025</span>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-falcon-blue">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-slate-600 font-medium">{{ order.email }}</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-orange-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-slate-600 font-medium">{{ order.phone|default:"+234 812 345 6789"
+                            }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-4">Shipping Address</h2>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                    <p class="text-sm text-slate-600 leading-relaxed font-medium">
+                        {{ order.first_name }} {{ order.last_name }}<br>
+                        {{ order.address }}<br>
+                        {{ order.city }}, {{ order.postal_code }}<br>
+                        Nigeria
+                    </p>
+                </div>
+            </div>
+
+            <!-- Billing Address -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-4">Billing Address</h2>
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                    <p class="text-sm text-slate-600 leading-relaxed font-medium">
+                        {% if order.billing_address %}
+                        {{ order.billing_address }}<br>
+                        {{ order.billing_city }}, {{ order.billing_postal_code }}
+                        {% else %}
+                        Same as Shipping Address
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Staff Internal Notes -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-4">Staff Internal Notes</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <textarea name="staff_notes" rows="4" placeholder="Add a private note regarding this order..."
+                        class="w-full p-3 text-sm bg-slate-50 border border-slate-100 rounded-xl focus:outline-none focus:ring-1 focus:ring-falcon-blue focus:bg-white transition-all">{{ order.staff_notes }}</textarea>
+                    <button type="submit"
+                        class="w-full mt-3 py-2 bg-slate-100 text-slate-600 text-sm font-bold rounded-lg hover:bg-slate-200 transition-colors">
+                        Save Notes
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Print Styles -->
+<div class="print-only hidden p-10">
+    <div class="flex justify-between items-start mb-10">
+        <div>
+            <h1 class="text-4xl font-black text-slate-900 uppercase">INVOICE</h1>
+            <p class="text-slate-500 mt-2">Zephron E-Commerce</p>
+        </div>
+        <div class="text-right">
+            <h2 class="text-lg font-bold">#ORD-{{ order.id }}</h2>
+            <p class="text-slate-500">Date: {{ order.created|date:"M d, Y" }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-10 mb-10 pb-10 border-b border-slate-100">
+        <div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Bill To</h3>
+            <p class="text-sm font-bold text-slate-900">
+                {{ order.first_name }} {{ order.last_name }}<br>
+                {{ order.address }}<br>
+                {{ order.city }}, {{ order.postal_code }}
+            </p>
+        </div>
+        <div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Ship To</h3>
+            <p class="text-sm font-bold text-slate-900">
+                {{ order.first_name }} {{ order.last_name }}<br>
+                {{ order.address }}<br>
+                {{ order.city }}, {{ order.postal_code }}
+            </p>
+        </div>
+    </div>
+
+    <table class="w-full text-left mb-10">
+        <thead>
+            <tr class="border-b-2 border-slate-900 font-bold text-sm">
+                <th class="py-4">Item</th>
+                <th class="py-4 text-center">Qty</th>
+                <th class="py-4 text-right">Price</th>
+                <th class="py-4 text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr class="border-b border-slate-100 text-sm">
+                <td class="py-4">{{ item.product.name }}</td>
+                <td class="py-4 text-center">{{ item.quantity }}</td>
+                <td class="py-4 text-right">${{ item.price }}</td>
+                <td class="py-4 text-right">${{ item.get_cost }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="font-bold text-lg">
+                <td colspan="3" class="pt-10 text-right">Total Amount:</td>
+                <td class="pt-10 text-right text-falcon-blue">${{ order.get_total_cost }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="mt-20 text-center text-xs text-slate-400">
+        Thank you for shopping with Zephron!
+    </div>
+</div>
+
+{% endblock content %}

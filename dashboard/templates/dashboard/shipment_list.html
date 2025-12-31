@@ -1,0 +1,276 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Shipments - Zephron{% endblock title %}
+
+{% block content %}
+<div class="space-y-6 animate-fade-in-up" x-data="{ 
+    selectedShipments: [], 
+    selectAll: false,
+    trackModal: false,
+    selectedShipment: {},
+    toggleAll() {
+        if (this.selectAll) {
+            this.selectedShipments = ['row1', 'row2', 'row3', 'row4', 'row5', {% for s in shipments %}'{{ s.id }}',{% endfor %}];
+        } else {
+            this.selectedShipments = [];
+        }
+    }
+}">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Shipments Tracking</h1>
+            <p class="text-sm font-medium text-slate-500">Manage and track all physical packages</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button x-show="selectedShipments.length > 0" x-cloak
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-falcon-blue text-white text-sm font-bold rounded-lg hover:bg-blue-700 transition-all shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                Bulk Print Labels (<span x-text="selectedShipments.length"></span>)
+            </button>
+            <button class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Export
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div class="md:col-span-1">
+                <label for="q" class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Search</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" name="q" id="q" value="{{ request.GET.q|default:'' }}" placeholder="Shipment ID, Tracking #..." class="w-full py-2 pl-10 pr-4 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-falcon-blue transition-all">
+                </div>
+            </div>
+
+            <div class="md:col-span-1 grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Start Date</label>
+                    <input type="date" name="start_date" value="{{ request.GET.start_date|default:'' }}" class="w-full py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-falcon-blue text-slate-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">End Date</label>
+                    <input type="date" name="end_date" value="{{ request.GET.end_date|default:'' }}" class="w-full py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-falcon-blue text-slate-600">
+                </div>
+            </div>
+
+            <div class="md:col-span-1">
+                <label for="status" class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Status</label>
+                <select name="status" id="status" class="w-full py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-falcon-blue text-slate-600 appearance-none">
+                    <option value="all">All Statuses</option>
+                    <option value="in_transit" {% if request.GET.status == 'in_transit' %}selected{% endif %}>In Transit</option>
+                    <option value="delivered" {% if request.GET.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="exception" {% if request.GET.status == 'exception' %}selected{% endif %}>Exception/Failed</option>
+                </select>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2 bg-slate-800 text-white text-sm font-bold rounded-lg hover:bg-slate-700 transition-colors shadow-sm">Filter</button>
+                <a href="{% url 'dashboard:shipment_list' %}" class="px-4 py-2 bg-slate-100 text-slate-600 text-sm font-bold rounded-lg hover:bg-slate-200 transition-colors">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-premium border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 border-b border-slate-100">
+                    <tr>
+                        <th class="px-6 py-4 w-10">
+                            <input type="checkbox" @change="toggleAll()" :checked="selectAll" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer">
+                        </th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Shipment ID</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Order Reference</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Date Shipped</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider">Carrier</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Status</th>
+                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-wider text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr class="hover:bg-slate-50/50 transition-colors" :class="selectedShipments.includes('row1') ? 'bg-blue-50/30' : ''">
+                        <td class="px-6 py-4"><input type="checkbox" value="row1" x-model="selectedShipments" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer"></td>
+                        <td class="px-6 py-4"><span class="text-sm font-bold text-slate-900">#SHP-8892</span></td>
+                        <td class="px-6 py-4"><a href="#" class="text-sm font-medium text-falcon-blue hover:underline">#ORD-1234</a></td>
+                        <td class="px-6 py-4"><span class="text-sm text-slate-600">Oct 24, 2025</span></td>
+                        <td class="px-6 py-4"><span class="text-sm font-medium text-slate-900">DHL</span></td>
+                        <td class="px-6 py-4 text-center"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600">Delivered</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <button @click="trackModal = true; selectedShipment = { id: '#SHP-8892', status: 'Delivered' }" class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr class="hover:bg-slate-50/50 transition-colors" :class="selectedShipments.includes('row2') ? 'bg-blue-50/30' : ''">
+                        <td class="px-6 py-4"><input type="checkbox" value="row2" x-model="selectedShipments" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer"></td>
+                        <td class="px-6 py-4"><span class="text-sm font-bold text-slate-900">#SHP-8895</span></td>
+                        <td class="px-6 py-4"><a href="#" class="text-sm font-medium text-falcon-blue hover:underline">#ORD-1235</a></td>
+                        <td class="px-6 py-4"><span class="text-sm text-slate-600">Oct 24, 2025</span></td>
+                        <td class="px-6 py-4"><span class="text-sm font-medium text-slate-900">Dispatch Rider</span></td>
+                        <td class="px-6 py-4 text-center"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-falcon-blue">In Transit</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <button @click="trackModal = true; selectedShipment = { id: '#SHP-8895', status: 'In Transit' }" class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr class="hover:bg-slate-50/50 transition-colors" :class="selectedShipments.includes('row3') ? 'bg-blue-50/30' : ''">
+                        <td class="px-6 py-4"><input type="checkbox" value="row3" x-model="selectedShipments" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer"></td>
+                        <td class="px-6 py-4"><span class="text-sm font-bold text-slate-900">#SHP-8897</span></td>
+                        <td class="px-6 py-4"><a href="#" class="text-sm font-medium text-falcon-blue hover:underline">#ORD-1236</a></td>
+                        <td class="px-6 py-4"><span class="text-sm text-slate-600">Oct 23, 2025</span></td>
+                        <td class="px-6 py-4"><span class="text-sm font-medium text-slate-900">DHL</span></td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600">Exception</span>
+                            <div class="text-[10px] text-red-400 mt-1 uppercase font-bold tracking-tight">Customer not available</div>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button @click="trackModal = true; selectedShipment = { id: '#SHP-8897', status: 'Failed' }" class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr class="hover:bg-slate-50/50 transition-colors" :class="selectedShipments.includes('row4') ? 'bg-blue-50/30' : ''">
+                        <td class="px-6 py-4"><input type="checkbox" value="row4" x-model="selectedShipments" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer"></td>
+                        <td class="px-6 py-4"><span class="text-sm font-bold text-slate-900">#SHP-8901</span></td>
+                        <td class="px-6 py-4"><a href="#" class="text-sm font-medium text-falcon-blue hover:underline">#ORD-1237</a></td>
+                        <td class="px-6 py-4"><span class="text-sm text-slate-600">Oct 25, 2025</span></td>
+                        <td class="px-6 py-4"><span class="text-sm font-medium text-slate-900">FedEx</span></td>
+                        <td class="px-6 py-4 text-center"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-600">Pending</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <button @click="trackModal = true; selectedShipment = { id: '#SHP-8901', status: 'Processing' }" class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+
+                    <tr class="hover:bg-slate-50/50 transition-colors" :class="selectedShipments.includes('row5') ? 'bg-blue-50/30' : ''">
+                        <td class="px-6 py-4"><input type="checkbox" value="row5" x-model="selectedShipments" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer"></td>
+                        <td class="px-6 py-4"><span class="text-sm font-bold text-slate-900">#SHP-8905</span></td>
+                        <td class="px-6 py-4"><a href="#" class="text-sm font-medium text-falcon-blue hover:underline">#ORD-1238</a></td>
+                        <td class="px-6 py-4"><span class="text-sm text-slate-600">Oct 26, 2025</span></td>
+                        <td class="px-6 py-4"><span class="text-sm font-medium text-slate-900">UPS</span></td>
+                        <td class="px-6 py-4 text-center"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-falcon-blue">In Transit</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <button @click="trackModal = true; selectedShipment = { id: '#SHP-8905', status: 'In Transit' }" class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+
+                    {% for shipment in shipments %}
+                    <tr class="hover:bg-slate-50/50 transition-colors" :class="selectedShipments.includes('{{ shipment.id }}') ? 'bg-blue-50/30' : ''">
+                        <td class="px-6 py-4"><input type="checkbox" value="{{ shipment.id }}" x-model="selectedShipments" class="w-4 h-4 text-falcon-blue border-slate-300 rounded focus:ring-falcon-blue transition-all cursor-pointer"></td>
+                        <td class="px-6 py-4"><span class="text-sm font-bold text-slate-900">{{ shipment.shipment_id }}</span></td>
+                        <td class="px-6 py-4"><a href="{% url 'dashboard:order_detail' shipment.order.id %}" class="text-sm font-medium text-falcon-blue hover:underline">#ORD-{{ shipment.order.id }}</a></td>
+                        <td class="px-6 py-4"><span class="text-sm text-slate-600">{{ shipment.date_shipped|date:"M d, Y" }}</span></td>
+                        <td class="px-6 py-4"><span class="text-sm font-medium text-slate-900">{{ shipment.carrier }}</span></td>
+                        <td class="px-6 py-4 text-center">
+                            {% if shipment.status == 'delivered' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600">Delivered</span>
+                            {% elif shipment.status == 'out_for_delivery' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-falcon-blue">Out for Delivery</span>
+                            {% elif shipment.status == 'failed' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-600">Failed</span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">In Transit</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button @click="trackModal = true; selectedShipment = { id: '{{ shipment.shipment_id }}', status: '{{ shipment.get_status_display }}' }" class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        <div class="border-t border-slate-100 px-6 py-4 flex items-center justify-between">
+            <span class="text-sm text-slate-500">Page <span class="font-bold text-slate-700">{{ page_obj.number }}</span> of <span class="font-bold text-slate-700">{{ page_obj.paginator.num_pages }}</span></span>
+            <div class="flex gap-2">
+                {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-3 py-1 text-sm bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition-all">Previous</a>{% endif %}
+                {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="px-3 py-1 text-sm bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition-all">Next</a>{% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div x-show="trackModal" x-cloak class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div x-show="trackModal" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 transition-opacity bg-slate-900 bg-opacity-40 backdrop-blur-sm" @click="trackModal = false"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+        <div x-show="trackModal" x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <div class="bg-white px-6 pt-6 pb-4">
+                <div class="flex items-start justify-between mb-6 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900" x-text="'Tracking History - ' + selectedShipment.id"></h3>
+                        <p class="text-sm text-slate-500">Current Status: <span class="font-bold text-falcon-blue" x-text="selectedShipment.status"></span></p>
+                    </div>
+                    <button @click="trackModal = false" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                
+                <div class="relative space-y-8 before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+                    <div class="relative flex items-center group">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-emerald-500 text-white shadow-sm z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 ml-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 class="text-sm font-bold text-slate-900">Delivered</h4>
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Oct 24, 2:00 PM</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Package has been delivered. Signed by: <span class="font-bold text-slate-700">John</span></p>
+                        </div>
+                    </div>
+
+                    <div class="relative flex items-center group">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-blue-500 text-white shadow-sm z-10">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <div class="flex-1 ml-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 class="text-sm font-bold text-slate-900">Out for Delivery</h4>
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Oct 24, 8:00 AM</span>
+                            </div>
+                            <p class="text-xs text-slate-500">The package is with the courier and will arrive soon.</p>
+                        </div>
+                    </div>
+
+                    <div class="relative flex items-center group">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-slate-400 text-white shadow-sm z-10 text-[10px] font-bold">HUB</div>
+                        <div class="flex-1 ml-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 class="text-sm font-bold text-slate-900">Arrived at Sorting Hub</h4>
+                                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Oct 23, 6:00 PM</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Package processed at local sorting facility.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex justify-end">
+                <button @click="trackModal = false" class="px-6 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-lg hover:bg-slate-50 transition-all shadow-sm">Close Dashboard</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

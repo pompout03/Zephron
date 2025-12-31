@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+ {{ block.super }}
+ <link rel="stylesheet" href="{% static 'css/admin_theme.css' %}">
+{% endblock %}
+
+{% block branding %}
+ <h1 id="site-name">
+  <a href="{% url 'admin:index' %}" class="zephron-admin-brand">
+   <img src="{% static 'img/logo.jpg' %}" alt="Zephron" class="zephron-admin-logo">
+   <span class="zephron-admin-title">Zephron Admin</span>
+  </a>
+ </h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

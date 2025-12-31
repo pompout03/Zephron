@@ -1,0 +1,472 @@
+{% extends 'dashboard_base.html' %}
+{% block title %}Dashboard Overview - Zephron{% endblock title %}
+{% block content %}
+<div class="space-y-6 animate-fade-in-up">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
+            <p class="text-sm font-medium text-slate-500">Track your business performance</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex bg-white rounded-lg shadow-soft border border-slate-200 p-1">
+                <a href="?days=1"
+                    class="px-3 py-1.5 text-xs font-bold rounded-md transition-all {% if days == 1 %}bg-falcon-blue text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                    Today
+                </a>
+                <a href="?days=7"
+                    class="px-3 py-1.5 text-xs font-bold rounded-md transition-all {% if days == 7 %}bg-falcon-blue text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                    Week
+                </a>
+                <a href="?days=30"
+                    class="px-3 py-1.5 text-xs font-bold rounded-md transition-all {% if days == 30 %}bg-falcon-blue text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                    Month
+                </a>
+                <a href="?days=365"
+                    class="px-3 py-1.5 text-xs font-bold rounded-md transition-all {% if days == 365 %}bg-falcon-blue text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                    Year
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. KPI Cards Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Revenue -->
+        <div
+            class="bg-white p-5 rounded-2xl shadow-premium border border-slate-100 group hover:border-falcon-blue/30 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+                <div
+                    class="p-2 bg-blue-50 text-falcon-blue rounded-xl group-hover:bg-falcon-blue group-hover:text-white transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0 0V7m0 11v3m0-11V7"></path>
+                    </svg>
+                </div>
+                <div
+                    class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold {% if revenue_growth >= 0 %}bg-emerald-50 text-emerald-600{% else %}bg-red-50 text-red-600{% endif %}">
+                    {% if revenue_growth >= 0 %}+{% endif %}{{ revenue_growth }}%
+                </div>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Total Revenue</p>
+            <h3 class="text-2xl font-extrabold text-slate-900">$ {{ total_revenue|floatformat:2 }}</h3>
+        </div>
+
+        <!-- Total Orders -->
+        <div
+            class="bg-white p-5 rounded-2xl shadow-premium border border-slate-100 group hover:border-indigo-500/30 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+                <div
+                    class="p-2 bg-indigo-50 text-indigo-500 rounded-xl group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                </div>
+                <div
+                    class="flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold {% if order_growth >= 0 %}bg-emerald-50 text-emerald-600{% else %}bg-red-50 text-red-600{% endif %}">
+                    {% if order_growth >= 0 %}+{% endif %}{{ order_growth }}%
+                </div>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Total Orders</p>
+            <h3 class="text-2xl font-extrabold text-slate-900">{{ total_orders }}</h3>
+        </div>
+
+        <!-- Average Order Value -->
+        <div
+            class="bg-white p-5 rounded-2xl shadow-premium border border-slate-100 group hover:border-emerald-500/30 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+                <div
+                    class="p-2 bg-emerald-50 text-emerald-500 rounded-xl group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                </div>
+                <div class="px-2 py-1 rounded-full bg-slate-50 text-slate-500 text-[10px] font-bold uppercase">Today
+                </div>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Avg Order Value</p>
+            <h3 class="text-2xl font-extrabold text-slate-900">$ {{ avg_order_value|floatformat:2 }}</h3>
+        </div>
+
+        <!-- Pending Requests -->
+        <div
+            class="bg-white p-5 rounded-2xl shadow-premium border border-slate-100 group hover:border-amber-500/30 transition-colors">
+            <div class="flex items-center justify-between mb-3">
+                <div
+                    class="p-2 bg-amber-50 text-amber-500 rounded-xl group-hover:bg-amber-500 group-hover:text-white transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="px-2 py-1 rounded-full bg-amber-50 text-amber-600 text-[10px] font-bold uppercase">Action
+                    Needed</div>
+            </div>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Pending Requests</p>
+            <h3 class="text-2xl font-extrabold text-slate-900">{{ pending_requests }}</h3>
+        </div>
+    </div>
+
+    <!-- 2. Charts Section & Financial Widget -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Main Chart: Sales Revenue -->
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-premium border border-slate-100 p-6 flex flex-col"
+            x-data="{ activeTab: 'revenue' }">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Sales Analytics</h2>
+                    <p class="text-xs text-slate-400 font-medium mt-1">Comparitive view of Revenue & Orders</p>
+                </div>
+                <div class="flex bg-slate-50 rounded-lg p-0.5 border border-slate-100">
+                    <button @click="activeTab = 'revenue'; updateChart('revenue')"
+                        :class="activeTab == 'revenue' ? 'bg-white shadow-soft text-falcon-blue' : 'text-slate-500'"
+                        class="px-4 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all">Revenue</button>
+                    <button @click="activeTab = 'orders'; updateChart('orders')"
+                        :class="activeTab == 'orders' ? 'bg-white shadow-soft text-falcon-blue' : 'text-slate-500'"
+                        class="px-4 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all">Orders</button>
+                </div>
+            </div>
+            <div class="flex-1 min-h-[300px] relative">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Column: Pie Chart + Financial Widget -->
+        <div class="space-y-6">
+
+            <!-- Secondary Chart: Orders by Status -->
+            <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-4">Orders by Status</h2>
+                <div class="h-[200px] relative">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. Financial Widget -->
+            <div
+                class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl shadow-premium p-6 text-white relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.15-1.46-3.27-3.4h1.96c.1 1.05 1.18 1.91 2.53 1.91 1.29 0 2.13-.81 2.13-1.88 0-1.09-.89-1.72-2.43-1.95-1.95-.27-3.83-1.34-3.83-3.91 0-2.08 1.55-3.18 3.3-3.4V3.5h2.67v1.95c1.18.29 2.45 1.05 2.76 2.9h-1.98c-.16-.9-1.06-1.54-2.12-1.54-1.23 0-1.87.89-1.87 1.83 0 1.09.91 1.64 2.51 1.96 1.85.34 3.75 1.29 3.75 3.82 0 2.21-1.66 3.42-3.44 3.65z" />
+                    </svg>
+                </div>
+                <div class="relative z-10">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Paystack Balance</p>
+                    <h2 class="text-3xl font-extrabold mb-6">₦ {{ paystack_balance|floatformat:2 }}</h2>
+                    <button
+                        class="w-full py-2.5 bg-white text-slate-900 font-bold rounded-lg hover:bg-slate-100 transition-colors shadow-lg active:scale-95 transform">
+                        Withdraw Funds
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 3. Recent Activity Lists (Split View) -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        <!-- Left Table: Recent Orders -->
+        <div class="bg-white rounded-2xl shadow-premium border border-slate-100 overflow-hidden">
+            <div class="p-6 pb-4 flex items-center justify-between border-b border-slate-50">
+                <h2 class="text-lg font-bold text-slate-900">Recent Orders</h2>
+                <a href="{% url 'orders:order_list' %}" class="text-xs font-bold text-falcon-blue hover:underline">View
+                    All</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-400 uppercase">Order ID</th>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-400 uppercase">Customer</th>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-400 uppercase">Status</th>
+                            <th class="px-6 py-3 text-[10px] font-bold text-slate-400 uppercase text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for order in recent_orders %}
+                        <tr class="hover:bg-slate-50/50 transition-colors group cursor-pointer">
+                            <td class="px-6 py-4">
+                                <span
+                                    class="text-sm font-bold text-slate-900 group-hover:text-falcon-blue transition-colors">#{{
+                                    order.id }}</span>
+                                <p class="text-[10px] text-slate-400 font-medium whitespace-nowrap">{{
+                                    order.created|date:"M d, H:i" }}</p>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-sm font-semibold text-slate-700">{{ order.first_name }} {{
+                                    order.last_name }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if order.status == 'delivered' %}
+                                <span
+                                    class="px-2 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-extrabold uppercase rounded-lg">Delivered</span>
+                                {% elif order.status == 'shipped' %}
+                                <span
+                                    class="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-extrabold uppercase rounded-lg">Shipped</span>
+                                {% elif order.status == 'processing' %}
+                                <span
+                                    class="px-2 py-1 bg-amber-50 text-amber-600 text-[10px] font-extrabold uppercase rounded-lg border border-amber-100">Processing</span>
+                                {% elif order.status == 'returned' %}
+                                <span
+                                    class="px-2 py-1 bg-red-50 text-red-600 text-[10px] font-extrabold uppercase rounded-lg">Returned</span>
+                                {% elif order.status == 'cancelled' %}
+                                <span
+                                    class="px-2 py-1 bg-slate-100 text-slate-500 text-[10px] font-extrabold uppercase rounded-lg">Cancelled</span>
+                                {% else %}
+                                <span
+                                    class="px-2 py-1 bg-slate-100 text-slate-600 text-[10px] font-extrabold uppercase rounded-lg">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="text-sm font-extrabold text-slate-900">$ {{
+                                    order.get_total_cost|floatformat:2 }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-sm text-slate-500 italic">No recent orders
+                                found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right List: Low Stock Alert -->
+        <div class="bg-white rounded-2xl shadow-premium border border-slate-100 p-6 flex flex-col h-full">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <span class="relative flex h-3 w-3">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                    Low Stock Alert
+                </h2>
+                <a href="{% url 'dashboard:dashboard_product_list' %}"
+                    class="text-xs font-bold text-falcon-blue hover:underline">Manage Inventory</a>
+            </div>
+            <div class="space-y-4 flex-1 overflow-y-auto max-h-[400px]">
+                {% for product in low_stock_products %}
+                <div
+                    class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-sm transition-all">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                                class="w-full h-full object-cover rounded-lg">
+                            {% else %}
+                            <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800 line-clamp-1">{{ product.name }}</p>
+                            <p class="text-[10px] text-slate-500 font-medium tracking-wide uppercase">{{
+                                product.category.name|default:"Uncategorized" }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-extrabold text-red-600 block">{{ product.stock }} left</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="py-12 text-center flex flex-col items-center justify-center">
+                    <div
+                        class="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800">All Stock Healthy</p>
+                    <p class="text-xs text-slate-500">No products are below the alert threshold (5).</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let performanceChart, statusChart;
+    const labels = {{ revenue_labels| safe }};
+    const revenueData = {{ revenue_data| safe }};
+    const orderData = {{ order_data| safe }};
+    const pieLabels = {{ pie_labels| safe }};
+    const pieData = {{ pie_data| safe }};
+
+    // Theme Colors
+    const colors = {
+        primary: '#2c7be5', // Falcon Blue
+        success: '#00d27a', // Emerald
+        info: '#27bcfd',    // Sky
+        warning: '#f5803e', // Orange
+        danger: '#e63757',  // Red
+        secondary: '#6e49e9', // Purple
+        gray: '#94a3b8'
+    };
+
+    function initCharts() {
+        // --- Sales Revenue Chart ---
+        const perfCtx = document.getElementById('performanceChart').getContext('2d');
+
+        // Gradient for Revenue
+        const gradientRevenue = perfCtx.createLinearGradient(0, 0, 0, 300);
+        gradientRevenue.addColorStop(0, 'rgba(44, 123, 229, 0.15)');
+        gradientRevenue.addColorStop(1, 'rgba(44, 123, 229, 0)');
+
+        performanceChart = new Chart(perfCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenue',
+                    data: revenueData,
+                    borderColor: colors.primary,
+                    backgroundColor: gradientRevenue,
+                    borderWidth: 2,
+                    tension: 0.3, // Smooth curve
+                    fill: true,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    pointHoverBackgroundColor: colors.primary,
+                    pointHoverBorderColor: '#fff',
+                    pointHoverBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0b1727',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 10,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function (context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 10 }, color: colors.gray }
+                    },
+                    y: {
+                        grid: { borderDash: [4, 4], color: '#e2e8f0' },
+                        ticks: {
+                            font: { size: 10 },
+                            color: colors.gray,
+                            callback: value => '$' + value
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- Orders by Status Chart (Donut) ---
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+
+        statusChart = new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: pieLabels,
+                datasets: [{
+                    data: pieData,
+                    backgroundColor: [
+                        '#e2e8f0', // Pending (Gray)
+                        '#f59e0b', // Processing (Amber)
+                        '#3b82f6', // Shipped (Blue)
+                        '#10b981', // Delivered (Emerald)
+                        '#ef4444', // Returned (Red)
+                        '#64748b'  // Cancelled (Slate)
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            font: { size: 10, family: 'Inter' }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    window.updateChart = function (type) {
+        if (!performanceChart) return;
+
+        // Reset Gradient
+        const ctx = performanceChart.ctx;
+
+        if (type === 'revenue') {
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(44, 123, 229, 0.15)');
+            gradient.addColorStop(1, 'rgba(44, 123, 229, 0)');
+
+            performanceChart.data.datasets[0].label = 'Revenue';
+            performanceChart.data.datasets[0].data = revenueData;
+            performanceChart.data.datasets[0].borderColor = colors.primary;
+            performanceChart.data.datasets[0].backgroundColor = gradient;
+            performanceChart.options.scales.y.ticks.callback = value => '$' + value;
+            performanceChart.options.plugins.tooltip.callbacks.label = function (context) {
+                return 'Revenue: ' + new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+            };
+        } else {
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(39, 188, 253, 0.15)');
+            gradient.addColorStop(1, 'rgba(39, 188, 253, 0)');
+
+            performanceChart.data.datasets[0].label = 'Orders';
+            performanceChart.data.datasets[0].data = orderData;
+            performanceChart.data.datasets[0].borderColor = colors.info;
+            performanceChart.data.datasets[0].backgroundColor = gradient;
+            performanceChart.options.scales.y.ticks.callback = value => value; // No currency sign
+            performanceChart.options.plugins.tooltip.callbacks.label = function (context) {
+                return 'Orders: ' + context.parsed.y;
+            };
+        }
+        performanceChart.update();
+    };
+
+    document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+{% endblock content %}

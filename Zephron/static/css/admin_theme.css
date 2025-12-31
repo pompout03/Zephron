@@ -1,0 +1,221 @@
+:root {
+    --zephron-bg: #0b1220;
+    --zephron-surface: #0f172a;
+    --zephron-panel: #0b1727;
+    --zephron-text: #e2e8f0;
+    --zephron-muted: #94a3b8;
+    --zephron-border: rgba(148, 163, 184, 0.18);
+    --zephron-accent: #2c7be5;
+    --zephron-accent-2: #8b5cf6;
+    --zephron-danger: #ef4444;
+    --zephron-success: #10b981;
+    --zephron-radius: 14px;
+    --zephron-shadow: 0 18px 50px rgba(2, 6, 23, 0.45);
+}
+
+html, body {
+    background: radial-gradient(1200px 500px at 30% 0%, rgba(44, 123, 229, 0.20), transparent 60%),
+        radial-gradient(900px 500px at 70% 0%, rgba(139, 92, 246, 0.18), transparent 60%),
+        var(--zephron-bg);
+}
+
+body {
+    color: var(--zephron-text);
+}
+
+#header {
+    background: rgba(15, 23, 42, 0.80);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--zephron-border);
+    box-shadow: 0 10px 40px rgba(2, 6, 23, 0.35);
+}
+
+#header #branding h1, #header #branding h1 a {
+    color: var(--zephron-text);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.zephron-admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.zephron-admin-logo {
+    width: 34px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.zephron-admin-title {
+    background: linear-gradient(90deg, #e2e8f0, #c7d2fe 35%, #93c5fd 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+#user-tools {
+    color: var(--zephron-muted);
+}
+
+#user-tools a {
+    color: var(--zephron-text);
+    border-bottom: 1px solid transparent;
+}
+
+#user-tools a:hover {
+    color: white;
+    border-bottom-color: rgba(255, 255, 255, 0.25);
+}
+
+#content {
+    background: transparent;
+}
+
+#content-main, #content-related {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--zephron-border);
+    border-radius: var(--zephron-radius);
+    box-shadow: var(--zephron-shadow);
+}
+
+.module, .inline-group {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--zephron-border);
+    border-radius: var(--zephron-radius);
+    overflow: hidden;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: linear-gradient(90deg, rgba(44, 123, 229, 0.22), rgba(139, 92, 246, 0.18));
+    color: var(--zephron-text);
+    border-bottom: 1px solid var(--zephron-border);
+    font-weight: 800;
+}
+
+#changelist #toolbar {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--zephron-border);
+    border-radius: var(--zephron-radius);
+}
+
+#changelist-search input[type="text"],
+input[type="text"], input[type="password"], input[type="email"], input[type="number"],
+textarea, select {
+    background: rgba(2, 6, 23, 0.45);
+    color: var(--zephron-text);
+    border: 1px solid var(--zephron-border);
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: rgba(44, 123, 229, 0.55);
+    box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.22);
+}
+
+.button, input[type="submit"], input[type="button"], .submit-row input, a.button {
+    background: linear-gradient(135deg, rgba(44, 123, 229, 0.95), rgba(139, 92, 246, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    box-shadow: 0 14px 35px rgba(44, 123, 229, 0.18);
+    color: white;
+    font-weight: 800;
+    transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+
+.button:hover, input[type="submit"]:hover, input[type="button"]:hover, .submit-row input:hover, a.button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.02);
+    box-shadow: 0 18px 45px rgba(44, 123, 229, 0.22);
+}
+
+.button:active, input[type="submit"]:active, input[type="button"]:active, .submit-row input:active, a.button:active {
+    transform: translateY(0);
+}
+
+.deletelink, a.deletelink {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(244, 63, 94, 0.95));
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+a, a:visited {
+    color: #93c5fd;
+}
+
+a:hover {
+    color: #bfdbfe;
+}
+
+.breadcrumbs {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--zephron-border);
+    border-radius: 999px;
+    margin: 14px 18px;
+    padding: 10px 14px;
+}
+
+.breadcrumbs a {
+    color: var(--zephron-text);
+}
+
+#changelist table {
+    border-radius: var(--zephron-radius);
+    overflow: hidden;
+}
+
+#changelist table thead th {
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--zephron-text);
+    border-bottom: 1px solid var(--zephron-border);
+}
+
+#changelist table tbody tr {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+#changelist table tbody tr:nth-child(2n) {
+    background: rgba(15, 23, 42, 0.60);
+}
+
+#changelist table tbody tr:hover {
+    background: rgba(44, 123, 229, 0.12);
+}
+
+.messagelist li {
+    border-radius: 14px;
+    border: 1px solid var(--zephron-border);
+    background: rgba(15, 23, 42, 0.65);
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35);
+}
+
+.messagelist li.success {
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+.messagelist li.error {
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+.paginator {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--zephron-border);
+    border-radius: 999px;
+}
+
+fieldset {
+    border: 1px solid var(--zephron-border);
+    border-radius: var(--zephron-radius);
+}
+
+fieldset.collapsed {
+    border-style: dashed;
+}

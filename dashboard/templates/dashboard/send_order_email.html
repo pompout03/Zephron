@@ -1,0 +1,80 @@
+{% extends 'dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Send Email - Order #{{ order.id }} - Zephron{% endblock title %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6 animate-fade-in-up">
+    <!-- Header -->
+    <div class="flex items-center gap-4">
+        <a href="{% url 'dashboard:order_detail' order.id %}"
+            class="p-2 bg-white border border-slate-200 text-slate-400 hover:text-slate-600 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Send Email Update</h1>
+            <p class="text-sm font-medium text-slate-500">Order #{{ order.id }} - {{ order.first_name }} {{
+                order.last_name }}</p>
+        </div>
+    </div>
+
+    <!-- Email Form -->
+    <div class="bg-white rounded-2xl shadow-premium border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-50">
+            <h2 class="text-lg font-bold text-slate-900">Email Details</h2>
+        </div>
+        <form method="post" class="p-6 space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Recipient</label>
+                <input type="text" value="{{ order.email }}" disabled
+                    class="w-full py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Subject</label>
+                <input type="text" value="Order #{{ order.id }} Status Update - {{ order.get_status_display }}" disabled
+                    class="w-full py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+            </div>
+
+            <div>
+                <label for="message" class="block text-sm font-bold text-slate-700 mb-2">Custom Message
+                    (Optional)</label>
+                <textarea name="message" id="message" rows="6"
+                    placeholder="Add a custom message to include in the email..."
+                    class="w-full py-2 px-3 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-falcon-blue focus:border-falcon-blue transition-all"></textarea>
+                <p class="text-xs text-slate-500 mt-1">This message will be included along with the standard order
+                    update information.</p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-lg">
+                <p class="text-xs font-bold text-slate-700 mb-2">Email Preview:</p>
+                <div class="text-xs text-slate-600 space-y-1">
+                    <p>Dear {{ order.first_name }} {{ order.last_name }},</p>
+                    <p>Your order #{{ order.id }} status has been updated to: {{ order.get_status_display }}</p>
+                    <p class="text-slate-400 italic">[Your custom message will appear here]</p>
+                    <p>Order Details:</p>
+                    <p>- Order ID: #{{ order.id }}</p>
+                    <p>- Total: ${{ order.get_total_cost }}</p>
+                    <p>- Status: {{ order.get_status_display }}</p>
+                </div>
+            </div>
+
+            <div class="flex gap-3 pt-4">
+                <button type="submit"
+                    class="flex-1 px-6 py-3 bg-falcon-blue text-white text-sm font-bold rounded-lg hover:bg-blue-600 transition-colors">
+                    Send Email
+                </button>
+                <a href="{% url 'dashboard:order_detail' order.id %}"
+                    class="px-6 py-3 bg-slate-200 text-slate-700 text-sm font-bold rounded-lg hover:bg-slate-300 transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}

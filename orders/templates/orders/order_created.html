@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Order Confirmed - Zephron{% endblock title %}
+{% block content %}
+<div class="container mx-auto px-6 py-20 text-center">
+    <div class="bg-white rounded-xl shadow-lg p-12 max-w-2xl mx-auto">
+        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Thank You!</h1>
+        <p class="text-xl text-gray-600 mb-8">
+            Your order
+            <span class="font-bold text-gray-900">#{{ order.id }}</span>
+            has been placed successfully.
+        </p>
+        <div class="bg-gray-50 rounded-lg p-6 mb-8 text-left">
+            <h3 class="font-bold text-gray-900 mb-2">Order Details</h3>
+            <p class="text-gray-600">
+                We have sent a confirmation email to
+                <span class="font-medium text-gray-800">
+                    {{ order.email }}
+                </span>.
+            </p>
+            <p class="text-gray-600 mt-2">Your items will be shipped to:</p>
+            <p class="font-medium text-gray-800 mt-1">
+                {{ order.address }}, {{ order.city }} {{ order.postal_code }}
+            </p>
+        </div>
+        <a href="{% url 'shop' %}"
+            class="inline-block bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-8 rounded-lg transition-colors duration-200 shadow-md">
+            Continue Shopping
+        </a>
+    </div>
+</div>
+{% endblock content %}

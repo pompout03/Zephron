@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold font-heading text-neutral-800 text-center mb-12">Our Products</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8">
+        <!-- Product Card 1 -->
+        <div class="group bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div class="relative">
+                <img src="https://placehold.co/400x300/2ecc71/white?text=Modern+Chair" alt="Product 1" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <a href="#" class="px-6 py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Quick View</a>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-2xl font-heading font-semibold text-neutral-800 mb-2">Modern Chair</h3>
+                <p class="text-neutral-600 mb-4 flex-grow">A stylish and comfortable chair for your home.</p>
+                <div class="flex justify-between items-center mt-auto">
+                    <span class="text-3xl font-bold text-primary">$199</span>
+                    <button class="px-4 py-2 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        <!-- Product Card 2 -->
+        <div class="group bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div class="relative">
+                <img src="https://placehold.co/400x300/f1c40f/white?text=Minimalist+Lamp" alt="Product 2" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <a href="#" class="px-6 py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Quick View</a>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-2xl font-heading font-semibold text-neutral-800 mb-2">Minimalist Lamp</h3>
+                <p class="text-neutral-600 mb-4 flex-grow">A sleek and modern lamp to brighten up any room.</p>
+                <div class="flex justify-between items-center mt-auto">
+                    <span class="text-3xl font-bold text-primary">$89</span>
+                    <button class="px-4 py-2 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        <!-- Product Card 3 -->
+        <div class="group bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div class="relative">
+                <img src="https://placehold.co/400x300/e74c3c/white?text=Cozy+Blanket" alt="Product 3" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <a href="#" class="px-6 py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Quick View</a>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-2xl font-heading font-semibold text-neutral-800 mb-2">Cozy Blanket</h3>
+                <p class="text-neutral-600 mb-4 flex-grow">A soft and warm blanket for chilly nights.</p>
+                <div class="flex justify-between items-center mt-auto">
+                    <span class="text-3xl font-bold text-primary">$49</span>
+                    <button class="px-4 py-2 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        <!-- Product Card 4 -->
+        <div class="group bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div class="relative">
+                <img src="https://placehold.co/400x300/9b59b6/white?text=Wooden+Table" alt="Product 4" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <a href="#" class="px-6 py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Quick View</a>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-2xl font-heading font-semibold text-neutral-800 mb-2">Wooden Table</h3>
+                <p class="text-neutral-600 mb-4 flex-grow">A sturdy and elegant table for your dining room.</p>
+                <div class="flex justify-between items-center mt-auto">
+                    <span class="text-3xl font-bold text-primary">$399</span>
+                    <button class="px-4 py-2 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        <!-- Product Card 5 -->
+        <div class="group bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div class="relative">
+                <img src="https://placehold.co/400x300/34495e/white?text=Comfy+Sofa" alt="Product 5" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <a href="#" class="px-6 py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Quick View</a>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-2xl font-heading font-semibold text-neutral-800 mb-2">Comfy Sofa</h3>
+                <p class="text-neutral-600 mb-4 flex-grow">A large and comfortable sofa for your living room.</p>
+                <div class="flex justify-between items-center mt-auto">
+                    <span class="text-3xl font-bold text-primary">$799</span>
+                    <button class="px-4 py-2 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+        <!-- Product Card 6 -->
+        <div class="group bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div class="relative">
+                <img src="https://placehold.co/400x300/1abc9c/white?text=Elegant+Vase" alt="Product 6" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <a href="#" class="px-6 py-3 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Quick View</a>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-2xl font-heading font-semibold text-neutral-800 mb-2">Elegant Vase</h3>
+                <p class="text-neutral-600 mb-4 flex-grow">A beautiful vase to decorate your home.</p>
+                <div class="flex justify-between items-center mt-auto">
+                    <span class="text-3xl font-bold text-primary">$29</span>
+                    <button class="px-4 py-2 rounded-full font-semibold text-white transition duration-300 bg-primary hover:bg-primary-dark">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

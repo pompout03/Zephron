@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In - Zephron{% endblock title %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[calc(100vh-200px)] py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 relative overflow-hidden"
+    x-data="{ 
+         mascotState: {{ form.errors|yesno:'\'curious\',\'idle\'' }}, 
+         hasError: {{ form.errors|yesno:'true,false' }},
+         username: '', 
+         password: '', 
+         setFocus(state) { this.mascotState = state }
+     }">
+
+    <!-- Mascot Container -->
+    <div class="relative w-[180px] h-[180px] mb-6" @mousemove.window="
+            // Simple parallax effect
+            let x = ($event.clientX - window.innerWidth / 2) / 40;
+            let y = ($event.clientY - window.innerHeight / 2) / 40;
+            $el.style.transform = `translate(${x}px, ${y}px)`;
+         ">
+
+        <!-- Shake Wrapper (Error Reaction) -->
+        <div class="w-full h-full" :class="hasError ? 'animate-shake' : ''">
+            <!-- Breathing Animation Wrapper -->
+            <div class="w-full h-full animate-breathe transition-transform duration-200"
+                :class="mascotState === 'success' ? 'scale-110 -translate-y-4' : ''">
+
+                <!-- The Mascot Image -->
+                <div class="w-full h-full bg-no-repeat bg-[length:200%_200%]"
+                    style="background-image: url('{% static 'img/yeti_spritesheet.png' %}');" :style="{
+                         'background-position': 
+                            mascotState === 'idle' ? '0% 0%' : 
+                            mascotState === 'curious' ? '100% 0%' : 
+                            mascotState === 'blind' ? '0% 100%' : 
+                            '100% 100%'
+                     }">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inject Custom Styles -->
+    <style>
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            10%,
+            30%,
+            50%,
+            70%,
+            90% {
+                transform: translateX(-5px);
+            }
+
+            20%,
+            40%,
+            60%,
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        .animate-breathe {
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+        }
+    </style>
+
+    <div
+        class="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-premium border border-slate-100 z-10 relative">
+        <div class="text-center">
+            <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back!</h2>
+            <p class="mt-2 text-sm text-slate-500">
+                Or <a href="{% url 'accounts:register' %}"
+                    class="font-bold text-falcon-blue hover:text-blue-600 transition-colors">create a new account</a>
+            </p>
+        </div>
+
+        <form class="mt-8 space-y-6" method="post" action="{% url 'accounts:login' %}">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg flex items-center gap-3 text-sm"
+                role="alert">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Invalid username or password.</span>
+            </div>
+            {% endif %}
+
+            <div class="space-y-4">
+                <div class="relative group">
+                    <label for="id_username" class="sr-only">Username</label>
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-slate-400 group-focus-within:text-falcon-blue transition-colors"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <input id="id_username" name="username" type="text" required @focus="setFocus('curious')"
+                        @blur="setFocus('idle')"
+                        class="appearance-none rounded-lg block w-full pl-10 pr-3 py-3 border border-slate-200 placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-falcon-blue focus:border-transparent transition-all shadow-sm"
+                        placeholder="Username">
+                </div>
+                <div class="relative group">
+                    <label for="id_password" class="sr-only">Password</label>
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-slate-400 group-focus-within:text-falcon-blue transition-colors"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <input id="id_password" name="password" type="password" required @focus="setFocus('blind')"
+                        @blur="setFocus('idle')"
+                        class="appearance-none rounded-lg block w-full pl-10 pr-3 py-3 border border-slate-200 placeholder-slate-400 text-slate-900 focus:outline-none focus:ring-2 focus:ring-falcon-blue focus:border-transparent transition-all shadow-sm"
+                        placeholder="Password">
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-falcon-blue hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-falcon-blue shadow-lg shadow-blue-500/30 transition-all duration-200 transform hover:-translate-y-0.5">
+                Sign in
+            </button>
+
+            <input type="hidden" name="next" value="{{ next }}" />
+        </form>
+    </div>
+</div>
+{% endblock content %}

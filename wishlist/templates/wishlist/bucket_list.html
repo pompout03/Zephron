@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - Zephron{% endblock title %}
+
+{% block content %}
+<div class="container mx-auto px-6 py-12">
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800">My Wishlist</h1>
+            <p class="text-slate-500 mt-1">Items you've saved for later</p>
+        </div>
+        <a href="{% url 'shop' %}" class="text-blue-600 hover:text-blue-800 font-medium transition-colors">
+            Continue Shopping &rarr;
+        </a>
+    </div>
+
+    {% if products %}
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        {% for product in products %}
+        <div
+            class="bg-white rounded-xl hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 group relative">
+            <a href="{% url 'product_detail' product.id %}" class="block relative">
+                <div class="aspect-w-1 aspect-h-1 w-full overflow-hidden bg-gray-200">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}"
+                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                    <img src="https://picsum.photos/seed/{{ product.id }}/400/400" alt="{{ product.name }}"
+                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
+                    {% endif %}
+                </div>
+            </a>
+
+            <div class="p-4">
+                <a href="{% url 'product_detail' product.id %}">
+                    <h3
+                        class="text-sm font-medium text-slate-800 mb-1 line-clamp-2 hover:text-blue-600 transition-colors h-10">
+                        {{ product.name }}</h3>
+                </a>
+                <div class="flex items-baseline justify-between mt-2">
+                    <span class="text-lg font-bold text-blue-600">${{ product.price }}</span>
+                    <button class="wishlist-toggle-btn text-red-500 hover:text-red-600 transition-colors p-1"
+                        data-product-id="{{ product.id }}" title="Remove from Wishlist">
+                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                            <path
+                                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-20 bg-white rounded-xl shadow-sm border border-gray-100">
+        <div class="inline-flex items-center justify-center w-20 h-20 bg-red-50 rounded-full mb-6 text-red-100">
+            <svg class="w-10 h-10 fill-current" viewBox="0 0 24 24">
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">Your wishlist is empty</h2>
+        <p class="text-slate-500 mb-8">Browse our catalog and discover items you'll love.</p>
+        <a href="{% url 'shop' %}"
+            class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all">
+            Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const wishlistButtons = document.querySelectorAll('.wishlist-toggle-btn');
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]') ? document.querySelector('[name=csrfmiddlewaretoken]').value : null || (document.cookie.match(/csrftoken=([^;]+)/) || [])[1];
+
+        wishlistButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const productId = btn.getAttribute('data-product-id');
+                const card = btn.closest('.bg-white'); // Get the product card
+
+                fetch(`/wishlist/toggle/${productId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            // In "My Wishlist" view, toggle means remove
+                            if (!data.added) {
+                                // Fade out and remove the card
+                                card.style.transition = 'opacity 0.3s, transform 0.3s';
+                                card.style.opacity = '0';
+                                card.style.transform = 'scale(0.9)';
+                                setTimeout(() => {
+                                    card.remove();
+                                    // Reload if empty to show the empty state message logic (simplified)
+                                    if (document.querySelectorAll('.bg-white').length === 0) location.reload();
+                                }, 300);
+                            }
+                        }
+                    });
+            });
+        });
+    });
+</script>
+{% endblock content %}
